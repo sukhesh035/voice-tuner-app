@@ -3,10 +3,12 @@ import {
   DynamoDBDocumentClient, GetCommand, UpdateCommand, DeleteCommand, ScanCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { CognitoIdentityProviderClient, ListUsersCommand } from '@aws-sdk/client-cognito-identity-provider';
 import { verifyServiceToken } from './auth';
 import { computeOurAnalytics, fetchGa4 } from './analytics';
 
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+const cognito = new CognitoIdentityProviderClient({});
 const TABLE = process.env['USERS_TABLE']!;
 const FEEDBACK_TABLE = process.env['FEEDBACK_TABLE']!;
 
@@ -90,6 +92,13 @@ const PREF_VALIDATORS: Record<string, (v: unknown) => boolean> = {
   instrument:           (v) => v === 'tanpura' || v === 'keyboard' || v === 'guitar',
 };
 
+interface PendingSignup {
+  username: string;
+  email: string;
+  displayName: string;
+  createdAt: string;
+}
+
 const SWAGGER_SPEC = {
   openapi: '3.0.1',
   info: {
@@ -133,6 +142,17 @@ const SWAGGER_SPEC = {
         parameters: [{ name: 'userId', in: 'path', required: true, schema: { type: 'string' } }],
         responses: {
           '200': { description: 'Deleted', content: { 'application/json': { schema: { type: 'object', properties: { deleted: { type: 'boolean' } } } } } },
+          '401': { description: 'Invalid or missing service token' },
+        },
+      },
+    },
+    '/pending-signups': {
+      get: {
+        summary: 'List unconfirmed (pending) signups from Cognito',
+        description: 'Accounts that were created but never verified their email. They have no profile row, so they do not appear on /users.',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': { description: 'Pending signups, newest first' },
           '401': { description: 'Invalid or missing service token' },
         },
       },
@@ -213,6 +233,43 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
         totalMinutes: Number((u.stats as { totalMinutes?: number } | undefined)?.totalMinutes ?? 0),
       }));
       return json(200, sortAndPage(mapped, sortBy, sortDir, page, pageSize));
+    } catch (err) {
+      console.error('[Lambda error]', err);
+      return json(500, { error: 'Internal server error' });
+    }
+  }
+
+  // GET /pending-signups — Cognito accounts that never confirmed their email.
+  // They have no row in the users table, so /users above cannot show them.
+  if (method === 'GET' && /^\/pending-signups\/?$/.test(event.requestContext.http.path)) {
+    const userPoolId = process.env['COGNITO_USER_POOL_ID'];
+    if (!userPoolId) return json(500, { error: 'COGNITO_USER_POOL_ID not configured' });
+
+    try {
+      const signups: PendingSignup[] = [];
+      let paginationToken: string | undefined;
+      do {
+        const res = await cognito.send(new ListUsersCommand({
+          UserPoolId: userPoolId,
+          Filter: 'cognito:user_status = "UNCONFIRMED"',
+          Limit: 60,
+          PaginationToken: paginationToken,
+        }));
+        for (const user of res.Users ?? []) {
+          const attrs = new Map((user.Attributes ?? []).map((a) => [a.Name, a.Value ?? '']));
+          const email = attrs.get('email') ?? '';
+          signups.push({
+            username: user.Username ?? '',
+            email,
+            displayName: attrs.get('name') || email.split('@')[0],
+            createdAt: user.UserCreateDate?.toISOString() ?? '',
+          });
+        }
+        paginationToken = res.PaginationToken;
+      } while (paginationToken);
+
+      signups.sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
+      return json(200, { signups, total: signups.length });
     } catch (err) {
       console.error('[Lambda error]', err);
       return json(500, { error: 'Internal server error' });
