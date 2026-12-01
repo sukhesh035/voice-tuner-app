@@ -85,6 +85,12 @@ export class AdminApiStack extends cdk.Stack {
     sessionsTable.grantReadData(handler);
     analyticsTable.grantReadData(handler);
 
+    // GET /pending-signups lists unconfirmed Cognito users.
+    handler.addToRolePolicy(new iam.PolicyStatement({
+      actions:   ['cognito-idp:ListUsers'],
+      resources: [`arn:aws:cognito-idp:${this.region}:${this.account}:userpool/${poolId}`],
+    }));
+
     // The analytics endpoint reads the firebase service account (notifications
     // SA) and the GA4 property id from SSM. Read-only GetParameter on the two
     // exact param ARNs, mirroring the main stack's notifications Lambda grant.
