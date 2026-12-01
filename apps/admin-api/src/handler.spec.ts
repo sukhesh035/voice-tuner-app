@@ -19,6 +19,16 @@ jest.mock('@aws-sdk/lib-dynamodb', () => {
   };
 });
 
+// Deferred call: handler.ts constructs the client during import, before
+// mockCognitoSend is initialised (const TDZ), so resolve it per call.
+const mockCognitoSend = jest.fn();
+jest.mock('@aws-sdk/client-cognito-identity-provider', () => ({
+  CognitoIdentityProviderClient: jest.fn(() => ({
+    send: (...args: unknown[]) => mockCognitoSend(...args),
+  })),
+  ListUsersCommand: jest.fn((i) => i),
+}));
+
 const mockVerify = verifyServiceToken as jest.Mock;
 const mockComputeOurAnalytics = computeOurAnalytics as jest.Mock;
 const mockFetchGa4 = fetchGa4 as jest.Mock;
@@ -76,6 +86,29 @@ describe('admin-api handler', () => {
   it('GET returns 404 for an unmapped path', async () => {
     const res = await handler(event('GET', '/nope'));
     expect(res.statusCode).toBe(404);
+  });
+
+  it('GET /pending-signups lists unconfirmed Cognito users, newest first', async () => {
+    process.env['COGNITO_USER_POOL_ID'] = 'test-pool';
+    mockCognitoSend.mockResolvedValueOnce({
+      Users: [
+        { Username: 'old@x.com', UserCreateDate: new Date('2026-11-28T18:42:25.000Z'), Attributes: [{ Name: 'email', Value: 'old@x.com' }] },
+        { Username: 'new@x.com', UserCreateDate: new Date('2026-11-30T08:07:49.000Z'), Attributes: [{ Name: 'email', Value: 'new@x.com' }, { Name: 'name', Value: 'Bakir' }] },
+      ],
+    });
+    const res = await handler(event('GET', '/pending-signups'));
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body ?? '{}')).toEqual({
+      signups: [
+        { username: 'new@x.com', email: 'new@x.com', displayName: 'Bakir', createdAt: '2026-11-30T08:07:49.000Z' },
+        { username: 'old@x.com', email: 'old@x.com', displayName: 'old', createdAt: '2026-11-28T18:42:25.000Z' },
+      ],
+      total: 2,
+    });
+    expect(mockCognitoSend.mock.calls[0][0]).toMatchObject({
+      UserPoolId: 'test-pool',
+      Filter: 'cognito:user_status = "UNCONFIRMED"',
+    });
   });
 
   it('PUT rejects unknown fields', async () => {
