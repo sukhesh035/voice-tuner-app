@@ -4,8 +4,8 @@
   "description": "Practice Indian classical music with AI-powered real-time pitch detection and tanpura accompaniment.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f0f23",
-  "theme_color": "#0f0f23",
+  "background_color": "#F2EBDD",
+  "theme_color": "#F2EBDD",
   "orientation": "portrait",
   "icons": [
     {

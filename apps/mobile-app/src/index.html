@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="en" class="ion-palette-dark">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <title>Swara AI - Indian Classical Music Tuner</title>
   <base href="/" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="color-scheme" content="light" />
   <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="msapplication-tap-highlight" content="no" />
   
   <!-- PWA Meta Tags -->
-  <meta name="theme-color" content="#0f0f23" />
+  <meta name="theme-color" content="#F2EBDD" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Swara AI" />
   
   <!-- Content Security Policy
@@ -37,6 +37,15 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="assets/icons/icon-192x192.png" />
   <link rel="icon" type="image/png" href="assets/icons/icon-192x192.png" />
+  <!-- Apply a saved dark choice before first paint; light is the default. -->
+  <script>
+    try {
+      if (localStorage.getItem('swara-theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.documentElement.classList.add('ion-palette-dark');
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <app-root></app-root>
