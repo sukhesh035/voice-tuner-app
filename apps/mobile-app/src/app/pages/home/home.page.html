@@ -1,0 +1,40 @@
+<ion-content [fullscreen]="true">
+  <main class="page">
+    <header class="top">
+      <span class="mark">SWARA AI</span>
+      <a class="avatar" routerLink="/profile" aria-label="Your profile"></a>
+    </header>
+
+    <p class="when">{{ when }}</p>
+    <h1 class="q" id="voice-question">How is your<br>voice tonight?</h1>
+    <p class="lede">One answer, and we choose the session. You can change it.</p>
+
+    <div class="opts" role="radiogroup" aria-labelledby="voice-question">
+      @for (option of options; track option.id; let i = $index) {
+        <button
+          type="button"
+          class="opt"
+          role="radio"
+          [class.on]="answer() === option.id"
+          [attr.aria-checked]="answer() === option.id"
+          [attr.tabindex]="answer() === option.id || (answer() === null && i === 0) ? 0 : -1"
+          (click)="choose(option.id)"
+          (keydown)="onKeydown($event, i)">
+          <span class="c" aria-hidden="true"></span>
+          <span class="t">{{ option.label }}</span>
+          <span class="hint">{{ option.hint }}</span>
+        </button>
+      }
+    </div>
+
+    @if (suggestion(); as s) {
+      <section class="sug" aria-live="polite">
+        <p class="k">Suggested · {{ s.minutes }} min</p>
+        <h2 class="name">{{ s.name }}</h2>
+        <p class="copy">{{ s.copy }}</p>
+        <button class="btn" type="button" (click)="start()">{{ s.cta }}</button>
+        <a class="alt" routerLink="/practice"><span>Show other sessions</span></a>
+      </section>
+    }
+  </main>
+</ion-content>

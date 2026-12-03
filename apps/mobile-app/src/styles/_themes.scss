@@ -1,122 +1,138 @@
 // ============================================================
 // SWARA - Theme System (Dark + Light)
+// "Ink & Cream": warm paper, ink, hairlines. No brand gradients.
 // ============================================================
 
 @use 'variables' as *;
 
-// ── Dark Theme (Default) ─────────────────────────────────────
-:root,
+// ── Dark Theme ───────────────────────────────────────────────
 [data-theme="dark"] {
-  // Primary Brand
-  --swara-primary:           #7C4DFF;
-  --swara-primary-rgb:       124, 77, 255;
-  --swara-primary-light:     #9E6BFF;
-  --swara-primary-dark:      #5C2FE0;
+  // Primary = ink. There is no coloured brand accent.
+  --swara-primary:           #F3EADB;
+  --swara-primary-rgb:       243, 234, 219;
+  --swara-primary-light:     #FFF8EC;
+  --swara-primary-dark:      #D9CDB8;
 
-  // Secondary / Accent
-  --swara-secondary:         #00E5C2;
-  --swara-secondary-rgb:     0, 229, 194;
-  --swara-accent:            #FF6B6B;
-  --swara-accent-rgb:        255, 107, 107;
+  // Secondary / muted
+  --swara-secondary:         #A99A85;
+  --swara-secondary-rgb:     169, 154, 133;
+  --swara-accent:            #C97757;
+  --swara-accent-rgb:        201, 119, 87;
 
   // Backgrounds
-  --swara-bg-primary:        #0A0A1B;
-  --swara-bg-secondary:      #0F0F2A;
-  --swara-bg-card:           rgba(255, 255, 255, 0.05);
-  --swara-bg-card-hover:     rgba(255, 255, 255, 0.08);
-  --swara-bg-input:          rgba(255, 255, 255, 0.07);
+  --swara-bg-primary:        #14110D;
+  --swara-bg-secondary:      #1C1813;
+  --swara-bg-card:           rgba(243, 234, 219, 0.045);
+  --swara-bg-card-hover:     rgba(243, 234, 219, 0.075);
+  --swara-bg-input:          rgba(243, 234, 219, 0.06);
 
   // Glass
-  --swara-glass-bg:          rgba(15, 15, 42, 0.7);
-  --swara-glass-border:      rgba(255, 255, 255, 0.1);
-  --swara-glass-blur:        20px;
+  --swara-glass-bg:          rgba(28, 24, 19, 0.82);
+  --swara-glass-border:      rgba(243, 234, 219, 0.12);
+  --swara-glass-blur:        18px;
 
   // Text
-  --swara-text-primary:      #FFFFFF;
-  --swara-text-secondary:    rgba(255, 255, 255, 0.65);
-  --swara-text-tertiary:     rgba(255, 255, 255, 0.38);
-  --swara-text-inverse:      #0A0A1B;
+  --swara-text-primary:      #F3EADB;
+  --swara-text-secondary:    #A99A85;
+  --swara-text-tertiary:     rgba(243, 234, 219, 0.40);
+  --swara-text-inverse:      #14110D;
 
   // Borders
-  --swara-border:            rgba(255, 255, 255, 0.1);
-  --swara-border-strong:     rgba(255, 255, 255, 0.2);
+  --swara-border:            #2E261C;
+  --swara-border-strong:     #3E3427;
 
-  // Gradients
-  --swara-gradient-hero:     linear-gradient(180deg, #1A0A3B 0%, #0A0A1B 100%);
-  --swara-gradient-card:     linear-gradient(135deg, rgba(124,77,255,0.15) 0%, rgba(0,229,194,0.08) 100%);
-  --swara-gradient-tanpura:  linear-gradient(180deg, #1A082A 0%, #0A0A1B 100%);
-  --swara-gradient-primary:  linear-gradient(135deg, #7C4DFF 0%, #00E5C2 100%);
+  // Gradients (kept for existing screens; now ink, not purple)
+  --swara-gradient-hero:     linear-gradient(180deg, #1F1A14 0%, #14110D 100%);
+  --swara-gradient-card:     linear-gradient(135deg, rgba(243,234,219,0.06) 0%, rgba(169,154,133,0.03) 100%);
+  --swara-gradient-tanpura:  linear-gradient(180deg, #1B1610 0%, #14110D 100%);
+  --swara-gradient-primary:  linear-gradient(135deg, #F3EADB 0%, #A99A85 100%);
 
   // Pitch Meter Colors
-  --swara-pitch-perfect:     #00E676;
-  --swara-pitch-close:       #FFB300;
-  --swara-pitch-off:         #FF1744;
+  --swara-pitch-perfect:     #8FBF7A;
+  --swara-pitch-close:       #D9AE5F;
+  --swara-pitch-off:         #C97757;
 
   // Music Note Colors
-  --swara-note-sa:           #FF6B6B;
-  --swara-note-re:           #FF8E53;
-  --swara-note-ga:           #FFC300;
-  --swara-note-ma:           #4CAF50;
-  --swara-note-pa:           #2196F3;
-  --swara-note-dha:          #9C27B0;
-  --swara-note-ni:           #E91E63;
-
-  // Typography
-  --swara-font-sans:         #{$font-sans};
-  --swara-font-mono:         #{$font-mono};
-  --swara-font-display:      #{$font-display};
+  --swara-note-sa:           #D98C6A;
+  --swara-note-re:           #D9A06A;
+  --swara-note-ga:           #D9C06A;
+  --swara-note-ma:           #9DB87A;
+  --swara-note-pa:           #7FA3BF;
+  --swara-note-dha:          #A08FBF;
+  --swara-note-ni:           #C98FA8;
 
   // Ionic Overrides
   --ion-background-color:           var(--swara-bg-primary);
   --ion-text-color:                  var(--swara-text-primary);
   --ion-border-color:                var(--swara-border);
-  --ion-toolbar-background:          var(--swara-glass-bg);
-  --ion-color-primary:               var(--swara-primary);
-  --ion-color-primary-rgb:           var(--swara-primary-rgb);
-  --ion-color-secondary:             var(--swara-secondary);
-  --ion-tab-bar-background:          #0A0A1B;
-  --ion-tab-bar-color:               rgba(255, 255, 255, 0.45);
-  --ion-tab-bar-color-selected:      var(--swara-primary);
+  --ion-toolbar-background:          var(--swara-bg-primary);
+  --ion-color-primary:               #F3EADB;
+  --ion-color-primary-rgb:           243, 234, 219;
+  --ion-color-secondary:             #A99A85;
+  --ion-tab-bar-background:          transparent;
+  --ion-tab-bar-color:               #A99A85;
+  --ion-tab-bar-color-selected:      #F3EADB;
 }
 
-// ── Light Theme ──────────────────────────────────────────────
+// ── Light Theme (Default) ────────────────────────────────────
+:root,
 [data-theme="light"] {
-  --swara-primary:           #6200EE;
-  --swara-primary-rgb:       98, 0, 238;
-  --swara-primary-light:     #7C4DFF;
-  --swara-primary-dark:      #3700B3;
+  --swara-primary:           #1B1815;
+  --swara-primary-rgb:       27, 24, 21;
+  --swara-primary-light:     #2E2A24;
+  --swara-primary-dark:      #000000;
 
-  --swara-secondary:         #00897B;
-  --swara-secondary-rgb:     0, 137, 123;
-  --swara-accent:            #F44336;
+  --swara-secondary:         #6E6353;
+  --swara-secondary-rgb:     110, 99, 83;
+  --swara-accent:            #A8482B;
+  --swara-accent-rgb:        168, 72, 43;
 
-  --swara-bg-primary:        #F5F5FF;
-  --swara-bg-secondary:      #EDEDFF;
-  --swara-bg-card:           rgba(255, 255, 255, 0.9);
-  --swara-bg-card-hover:     rgba(255, 255, 255, 1);
-  --swara-bg-input:          rgba(0, 0, 0, 0.05);
+  --swara-bg-primary:        #F2EBDD;
+  --swara-bg-secondary:      #F9F4E9;
+  --swara-bg-card:           rgba(255, 255, 255, 0.55);
+  --swara-bg-card-hover:     rgba(255, 255, 255, 0.80);
+  --swara-bg-input:          rgba(27, 24, 21, 0.04);
 
-  --swara-glass-bg:          rgba(245, 245, 255, 0.85);
-  --swara-glass-border:      rgba(0, 0, 0, 0.1);
-  --swara-glass-blur:        20px;
+  --swara-glass-bg:          rgba(250, 245, 235, 0.84);
+  --swara-glass-border:      rgba(27, 24, 21, 0.12);
+  --swara-glass-blur:        18px;
 
-  --swara-text-primary:      #0D0D2B;
-  --swara-text-secondary:    rgba(13, 13, 43, 0.65);
-  --swara-text-tertiary:     rgba(13, 13, 43, 0.38);
-  --swara-text-inverse:      #FFFFFF;
+  --swara-text-primary:      #1B1815;
+  --swara-text-secondary:    #6E6353;
+  --swara-text-tertiary:     rgba(27, 24, 21, 0.42);
+  --swara-text-inverse:      #F2EBDD;
 
-  --swara-border:            rgba(0, 0, 0, 0.1);
-  --swara-border-strong:     rgba(0, 0, 0, 0.2);
+  --swara-border:            #DCD2BE;
+  --swara-border-strong:     #C9BFA9;
 
-  --swara-gradient-hero:     linear-gradient(180deg, #EDE7FF 0%, #F5F5FF 100%);
-  --swara-gradient-card:     linear-gradient(135deg, rgba(98,0,238,0.08) 0%, rgba(0,137,123,0.05) 100%);
-  --swara-gradient-tanpura:  linear-gradient(180deg, #F3E5F5 0%, #F5F5FF 100%);
-  --swara-gradient-primary:  linear-gradient(135deg, #6200EE 0%, #00897B 100%);
+  --swara-gradient-hero:     linear-gradient(180deg, #F9F4E9 0%, #F2EBDD 100%);
+  --swara-gradient-card:     linear-gradient(135deg, rgba(255,255,255,0.6) 0%, rgba(220,210,190,0.35) 100%);
+  --swara-gradient-tanpura:  linear-gradient(180deg, #F6EFE2 0%, #F2EBDD 100%);
+  --swara-gradient-primary:  linear-gradient(135deg, #1B1815 0%, #6E6353 100%);
+
+  --swara-pitch-perfect:     #4F7A3A;
+  --swara-pitch-close:       #9A6B1E;
+  --swara-pitch-off:         #A8482B;
+
+  --swara-note-sa:           #B5654A;
+  --swara-note-re:           #B57F4A;
+  --swara-note-ga:           #A8892F;
+  --swara-note-ma:           #5F7F45;
+  --swara-note-pa:           #4C7290;
+  --swara-note-dha:          #6E5F8A;
+  --swara-note-ni:           #9A5F76;
 
   --ion-background-color:     var(--swara-bg-primary);
   --ion-text-color:           var(--swara-text-primary);
-  --ion-toolbar-background:   var(--swara-glass-bg);
-  --ion-tab-bar-background:   #F5F5FF;
-  --ion-tab-bar-color:        rgba(13, 13, 43, 0.45);
-  --ion-tab-bar-color-selected: var(--swara-primary);
+  --ion-toolbar-background:   var(--swara-bg-primary);
+  --ion-tab-bar-background:   transparent;
+  --ion-tab-bar-color:        #6E6353;
+  --ion-tab-bar-color-selected: #1B1815;
+}
+
+// ── Typography (theme-independent) ──────────────────────────
+:root {
+  --swara-font-sans:         #{$font-sans};
+  --swara-font-mono:         #{$font-mono};
+  --swara-font-display:      #{$font-display};
 }

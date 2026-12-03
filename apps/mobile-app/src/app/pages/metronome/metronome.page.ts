@@ -8,6 +8,9 @@ import {
   ViewWillLeave
 } from '@ionic/angular/standalone';
 import { AnalyticsService } from '../../core/services/analytics.service';
+import { ApiService } from '../../core/services/api.service';
+import { ActivatedRoute } from '@angular/router';
+import { AuthService } from '@voice-tuner/auth';
 import { TanpuraPlayerService, MusicalKey } from '@voice-tuner/tanpura-player';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { SilentModeNoticeComponent } from '../../shared/components/silent-mode-notice/silent-mode-notice.component';
@@ -50,7 +53,7 @@ const DRONE_STRING_LABELS = ['Sa', 'Pa', 'Sa'];
   template: `
     <ion-header class="ion-no-border">
       <ion-toolbar>
-        <ion-title>Metronome</ion-title>
+        <ion-title>Tala</ion-title>
       </ion-toolbar>
     </ion-header>
 
@@ -238,13 +241,21 @@ export class MetronomePage implements OnInit, OnDestroy, ViewWillLeave {
   private timerId: ReturnType<typeof setInterval> | null = null;
   private flashTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private sessionStartAt: number | null = null;
+  private droneStartAt: number | null = null;
   private readonly analytics = inject(AnalyticsService);
+  private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
   private readonly tanpura = inject(TanpuraPlayerService);
   private tanpuraSub: Subscription | null = null;
 
   tempoLabel = tempoLabel;
 
   ngOnInit(): void {
+    // Home's "rest" suggestion opens the drone directly.
+    if (this.route.snapshot.queryParamMap.get('tab') === 'tanpura') {
+      this.activeTab.set('tanpura');
+    }
     // Track which tanpura string is currently plucking so the UI can highlight it.
     this.tanpuraSub = this.tanpura.state$.subscribe(state => {
       this.currentString.set(state.currentString);
@@ -285,13 +296,30 @@ export class MetronomePage implements OnInit, OnDestroy, ViewWillLeave {
     this.syncKeepAwake();
     this.analytics.logEvent('drone_toggled', { on, source: 'metronome' });
     if (on) {
+      this.droneStartAt = Date.now();
       this.tanpura.setKey(this.droneKey());
       this.tanpura.setVolume(this.droneVolume());
       this.tanpura.setTempo(this.droneTempo());
       this.tanpura.play();
     } else {
+      this.recordDroneRest();
       this.tanpura.stop();
     }
+  }
+
+  /** A listened drone counts as practice once it has run for a minute. */
+  private recordDroneRest(): void {
+    const startedAt = this.droneStartAt;
+    this.droneStartAt = null;
+    if (!startedAt) return;
+
+    const minutes = Math.round((Date.now() - startedAt) / 60000);
+    if (minutes < 1) return;
+    if (!this.auth.currentUser?.emailVerified) return;
+
+    void this.api.checkin(minutes).catch(() => {
+      // Offline or signed out mid-session — the next practice will record it.
+    });
   }
 
   onDroneTempo(event: Event): void {
