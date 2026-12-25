@@ -5,6 +5,8 @@ import * as apigwv2 from 'aws-cdk-lib/aws-apigatewayv2';
 import * as integ from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as events from 'aws-cdk-lib/aws-events';
+import * as targets from 'aws-cdk-lib/aws-events-targets';
 import { Construct } from 'constructs';
 import * as path from 'path';
 
@@ -67,7 +69,7 @@ export class AdminApiStack extends cdk.Stack {
       handler:      'handler.handler',
       code:         lambda.Code.fromAsset(distDir),
       memorySize:   256,
-      timeout:      cdk.Duration.seconds(10),
+      timeout:      cdk.Duration.seconds(60),
       environment: {
         USERS_TABLE:          usersTable.tableName,
         FEEDBACK_TABLE:       feedbackTable.tableName,
@@ -85,11 +87,19 @@ export class AdminApiStack extends cdk.Stack {
     sessionsTable.grantReadData(handler);
     analyticsTable.grantReadData(handler);
 
-    // GET /pending-signups lists unconfirmed Cognito users.
+    // GET /pending-signups lists unconfirmed Cognito users; the daily scheduled
+    // cleanup deletes unconfirmed accounts older than 30 days.
     handler.addToRolePolicy(new iam.PolicyStatement({
-      actions:   ['cognito-idp:ListUsers'],
+      actions:   ['cognito-idp:ListUsers', 'cognito-idp:AdminDeleteUser'],
       resources: [`arn:aws:cognito-idp:${this.region}:${this.account}:userpool/${poolId}`],
     }));
+
+    // Daily cleanup of stale pending signups (03:15 UTC).
+    const pendingCleanupRule = new events.Rule(this, 'PendingSignupCleanupRule', {
+      ruleName: `${prefix}-pending-signup-cleanup`,
+      schedule: events.Schedule.cron({ minute: '15', hour: '3' }),
+    });
+    pendingCleanupRule.addTarget(new targets.LambdaFunction(handler));
 
     // The analytics endpoint reads the firebase service account (notifications
     // SA) and the GA4 property id from SSM. Read-only GetParameter on the two

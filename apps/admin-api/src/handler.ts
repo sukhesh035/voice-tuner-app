@@ -6,6 +6,7 @@ import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { CognitoIdentityProviderClient, ListUsersCommand } from '@aws-sdk/client-cognito-identity-provider';
 import { verifyServiceToken } from './auth';
 import { computeOurAnalytics, fetchGa4 } from './analytics';
+import { cleanupPendingSignups } from './pending-cleanup';
 
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const cognito = new CognitoIdentityProviderClient({});
@@ -184,7 +185,25 @@ const SWAGGER_UI_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
+function isScheduledCleanup(event: unknown): boolean {
+  const e = event as { source?: string; 'detail-type'?: string } | null;
+  return e?.['source'] === 'aws.events' && e?.['detail-type'] === 'Scheduled Event';
+}
+
 export async function handler(event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResult> {
+  // EventBridge daily cleanup of unconfirmed signups older than 30 days.
+  if (isScheduledCleanup(event)) {
+    try {
+      const userPoolId = process.env['COGNITO_USER_POOL_ID'] ?? '';
+      const result = await cleanupPendingSignups(cognito, userPoolId);
+      console.log('[pending-cleanup]', result);
+      return { statusCode: 200, headers: {}, body: JSON.stringify(result) };
+    } catch (err) {
+      console.error('[pending-cleanup] failed', err);
+      return { statusCode: 500, headers: {}, body: JSON.stringify({ error: 'Pending signup cleanup failed' }) };
+    }
+  }
+
   setCorsOrigin(event);
   const method = event.requestContext.http.method;
   // API Gateway answers true CORS preflights itself; this mirrors backend-api
