@@ -64,3 +64,6 @@ coverage/
 *.p12
 *.key
 .worktrees/
+
+# Local brainstorming mockups and session state
+.superpowers/

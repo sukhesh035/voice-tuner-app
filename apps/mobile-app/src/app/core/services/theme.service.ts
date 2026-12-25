@@ -8,9 +8,8 @@ export class ThemeService {
 
   initialize(): void {
     const saved = localStorage.getItem('swara-theme') as AppTheme | null;
-    // Default to dark — the app is designed dark-first.
-    // Only respect a saved preference, not the system setting.
-    this.setTheme(saved ?? 'dark');
+    // Light is the designed default (cream paper). A saved choice wins.
+    this.setTheme(saved ?? 'light');
   }
 
   setTheme(theme: AppTheme): void {

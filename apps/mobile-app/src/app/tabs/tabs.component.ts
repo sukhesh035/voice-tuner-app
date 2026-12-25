@@ -26,9 +26,9 @@ import {
         </ion-tab-button>
         <ion-tab-button tab="metronome" [routerLink]="['/metronome']">
           <ion-icon name="metronome-outline"></ion-icon>
-          <ion-label>Metronome</ion-label>
+          <ion-label>Tala</ion-label>
         </ion-tab-button>
-        <ion-tab-button tab="sing" [routerLink]="['/sing']" class="tab-center">
+        <ion-tab-button tab="sing" [routerLink]="['/sing']">
           <ion-icon name="mic-outline"></ion-icon>
           <ion-label>Sing</ion-label>
         </ion-tab-button>
@@ -38,7 +38,7 @@ import {
         </ion-tab-button>
         <ion-tab-button tab="profile" [routerLink]="['/profile']">
           <ion-icon name="person-outline"></ion-icon>
-          <ion-label>Profile</ion-label>
+          <ion-label>You</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>

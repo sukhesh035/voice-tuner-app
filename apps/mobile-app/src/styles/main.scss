@@ -7,6 +7,29 @@
 @use 'components';
 @use 'animations';
 
+// ── Self-hosted type (offline-safe) ─────────────────────────
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/instrument-serif.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/instrument-serif-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('/assets/fonts/inter.woff2') format('woff2');
+}
+
 // Tailwind CSS
 @tailwind base;
 @tailwind components;
@@ -38,12 +61,30 @@ body {
   overflow: hidden;
 }
 
+// Paper grain. One inline SVG, no asset request.
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: .34;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.18'/></svg>");
+  background-size: 140px 140px;
+}
+
 ion-content {
   --background: var(--swara-bg-primary);
 }
 
 ion-page {
   background: var(--swara-bg-primary);
+}
+
+// Tab pages clear the floating pill bar.
+ion-tabs ion-content {
+  --padding-bottom: 92px;
 }
 
 // ── Ionic overlay components: alerts, action sheets, toasts ──

@@ -1,68 +1,79 @@
+// Floating pill tab bar.
+:host {
+  display: block;
+  height: 100%;
+}
+
 .swara-tab-bar {
-  --background: #0A0A1B;
-  // Paint the host element itself so the safe-area padding region
-  // gets the same background color (Ionic's shadow DOM only paints
-  // behind the content, not the padding).
-  background: #0A0A1B !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding-bottom: calc(10px + env(safe-area-inset-bottom)) !important;
-  display: flex;
-  align-items: stretch;
+  --background: transparent;
+  --color: var(--swara-text-secondary);
+  --color-selected: var(--swara-text-primary);
+
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  width: auto;
+  height: 58px;
+  padding: 0 6px;
+
+  background: var(--swara-glass-bg) !important;
+  border: 1px solid var(--swara-border);
+  border-radius: 29px;
+  backdrop-filter: blur(18px) saturate(1.1);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  box-shadow: 0 12px 30px rgba(60, 45, 25, 0.16);
+  overflow: visible;
 
   ion-tab-button {
-    --color: rgba(255, 255, 255, 0.45);
-    --color-selected: var(--swara-primary);
+    --color: var(--swara-text-secondary);
+    --color-selected: var(--swara-text-primary);
     --background: transparent;
-    --padding-top: 0px;
-    --padding-bottom: 0px;
+    --background-focused: transparent;
+    --ripple-color: transparent;
+    --padding-top: 0;
+    --padding-bottom: 0;
+    --padding-start: 0;
+    --padding-end: 0;
     flex: 1;
-    transition: color 0.25s ease;
+    min-height: 44px;
+    position: relative;
+    transition: color 0.15s ease;
 
     &::part(native) {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      height: 64px;
+      height: 56px;
       padding: 0;
       overflow: visible;
     }
 
     ion-icon {
-      font-size: 24px;
+      font-size: 17px;
       line-height: 1;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    &.tab-selected ion-icon {
-      transform: scale(1.15);
+    ion-label {
+      font-size: 7.5px;
+      letter-spacing: 0.12em;
+      margin: 4px 0 0;
     }
 
-    // Center "Sing" button — gradient pill
-    &.tab-center {
-      &::part(native) {
-        overflow: visible;
-      }
+    &.tab-selected {
+      color: var(--swara-text-primary);
 
-      ion-icon {
-        width: 52px;
-        height: 52px;
-        font-size: 26px;
-        color: #ffffff;
-        background: linear-gradient(135deg, var(--swara-primary), var(--swara-secondary));
-        border-radius: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 4px 16px rgba(var(--swara-primary-rgb), 0.45);
-        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
-                    box-shadow 0.25s ease;
-      }
-
-      &.tab-selected ion-icon,
-      &:active ion-icon {
-        transform: scale(1.08);
-        box-shadow: 0 6px 24px rgba(var(--swara-primary-rgb), 0.6);
+      &::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: 7px;
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: currentColor;
+        transform: translateX(-50%);
       }
     }
   }
