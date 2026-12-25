@@ -27,6 +27,7 @@ jest.mock('@aws-sdk/client-cognito-identity-provider', () => ({
     send: (...args: unknown[]) => mockCognitoSend(...args),
   })),
   ListUsersCommand: jest.fn((i) => i),
+  AdminDeleteUserCommand: jest.fn((i) => i),
 }));
 
 const mockVerify = verifyServiceToken as jest.Mock;
@@ -365,5 +366,21 @@ describe('admin-api handler', () => {
     expect(res.statusCode).toBe(200);
     expect(JSON.parse(res.body ?? '{}')).toEqual({ configured: false });
     expect(mockFetchGa4).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs pending-signup cleanup for EventBridge scheduled events without an API token', async () => {
+    process.env['COGNITO_USER_POOL_ID'] = 'test-pool';
+    const oldDate = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000);
+    mockCognitoSend.mockImplementation(async (cmd: Record<string, unknown>) => {
+      if ('Filter' in cmd) return { Users: [{ Username: 'old@x.com', UserCreateDate: oldDate }] };
+      return {};
+    });
+    mockVerify.mockResolvedValue(false);
+
+    const res = await handler({ source: 'aws.events', 'detail-type': 'Scheduled Event' } as never);
+
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body ?? '{}')).toEqual({ scanned: 1, deleted: 1, failed: 0 });
+    expect(mockVerify).not.toHaveBeenCalled();
   });
 });
